@@ -1,0 +1,13 @@
+flowchart TD
+    Q1{"Does the app have<br/>its own login?"}
+    Q1 -- "No / weak<br/>(*arrs, qBittorrent, Pi-hole)" --> FA["🛡️ Forward auth<br/>Traefik asks Authentik<br/>before every request"]
+    Q1 -- "Yes" --> Q2{"Do its TV / mobile apps<br/>only send username + password?"}
+    Q2 -- "Yes (Jellyfin)" --> LDAP["📇 LDAP<br/>Authentik LDAP outpost<br/>acts as the user directory"]
+    Q2 -- "No" --> Q3{"Does it support<br/>OIDC / SSO?"}
+    Q3 -- "Yes (Immich, Paperless, Komodo)" --> OIDC["🔑 OIDC<br/>'Log in with Authentik' button"]
+    Q3 -- "No (Home Assistant)" --> OWN["🔐 Keep its own login<br/>+ its own 2FA"]
+
+    classDef auth fill:#fde68a,stroke:#b45309,color:#111
+    classDef own fill:#f3f4f6,stroke:#6b7280,color:#111
+    class FA,LDAP,OIDC auth
+    class OWN own

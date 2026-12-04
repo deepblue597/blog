@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant B as 🧑 Browser
+    participant T as Traefik
+    participant A as Authentik
+    participant S as Sonarr
+    B->>T: GET sonarr.example.org
+    T->>A: forward-auth: is this request logged in?
+    A-->>T: No session
+    T-->>B: Redirect to authentik.example.org
+    B->>A: Username + password + 2FA code
+    A-->>B: Session cookie for *.example.org, redirect back
+    B->>T: GET sonarr.example.org (with cookie)
+    T->>A: forward-auth check
+    A-->>T: 200 OK + X-authentik-username / groups
+    T->>S: Pass the request through
+    S-->>B: Sonarr UI
+    Note over B,A: Next app (radarr.example.org): same cookie, no login screen

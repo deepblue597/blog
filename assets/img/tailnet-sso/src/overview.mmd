@@ -1,0 +1,35 @@
+flowchart TB
+    DEV["📱 💻 Your device<br/>(Tailscale app on)"]
+    CF["☁️ Cloudflare DNS<br/>app.example.org → 100.x.y.z<br/>(DNS only, not proxied)"]
+    BAD["🌍 Anyone not<br/>on the tailnet"]
+
+    DEV -- "① where is app.example.org?" --> CF
+    CF -- "② 100.x.y.z" --> DEV
+    BAD -. "100.x.y.z goes nowhere" .-x SERVER
+
+    subgraph TAILNET["🔒 Tailnet (WireGuard mesh)"]
+        direction TB
+        subgraph SERVER["🖥️ Server · 100.x.y.z"]
+            direction LR
+            TR["Traefik :443<br/>Let's Encrypt cert"]
+            AK["Authentik<br/>login + 2FA"]
+            APPS1["Apps on this host<br/>(Docker labels)"]
+            TR -- "④ who is this?" --> AK
+            TR -- "⑤" --> APPS1
+        end
+        DESK["💻 Desktop<br/>Immich · Paperless"]
+        PI["🍓 Raspberry Pi<br/>Home Assistant · Pi-hole"]
+        TR -- "⑤ tailnet IP" --> DESK
+        TR -- "⑤ tailnet IP" --> PI
+    end
+
+    DEV == "③ HTTPS over Tailscale" ==> TR
+
+    classDef edge fill:#bfdbfe,stroke:#1d4ed8,color:#111
+    classDef auth fill:#fde68a,stroke:#b45309,color:#111
+    classDef ext fill:#f3f4f6,stroke:#6b7280,color:#111
+    classDef bad fill:#fecaca,stroke:#b91c1c,color:#111
+    class TR edge
+    class AK auth
+    class CF ext
+    class BAD bad
