@@ -1,0 +1,12 @@
+sequenceDiagram
+    autonumber
+    participant T as Traefik (at home)
+    participant L as Let's Encrypt
+    participant C as Cloudflare DNS
+    T->>L: I want a certificate for app.example.org
+    L-->>T: Prove it: put this token in a TXT record
+    T->>C: API call: create _acme-challenge TXT record
+    L->>C: Look up _acme-challenge.app.example.org
+    C-->>L: token matches
+    L-->>T: Here is your certificate (valid 90 days)
+    Note over T,L: Let's Encrypt never connects to your house.<br/>Traefik renews automatically before expiry.
